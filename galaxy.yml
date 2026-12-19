@@ -1,7 +1,7 @@
 ---
 namespace: buluma
 name: roles
-version: 5.1.1
+version: 5.2.0
 readme: README.md
 authors:
   - Michael Buluma <me@buluma.me.ke>
@@ -22,6 +22,7 @@ dependencies:
   community.crypto: ">=3.0.0"
   community.docker: ">=5.0.0"
   community.general: ">=14.0.0"
+  community.grafana: ">=3.0.0"
   community.postgresql: ">=5.0.0"
   community.windows: ">=3.0.0"
   community.zabbix: ">=4.0.0"

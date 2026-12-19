@@ -1,0 +1,110 @@
+---
+
+# Remove legacy sources before refreshing APT, since their signing keys can expire.
+- name: install | Remove legacy Grafana APT sources
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/{{ item }}"
+    state: absent
+  loop:
+    - packages_grafana_com_oss_deb.list
+    - apt_grafana_com.list
+  when:
+    - ansible_facts['pkg_mgr'] == "apt"
+    - grafana_manage_repo
+
+- name: install | Update cache and install deps
+  block:
+    - name: install | Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+      register: _pre_update_apt_cache
+      until: _pre_update_apt_cache is succeeded
+      when:
+        - ansible_facts['pkg_mgr'] == "apt"
+
+    - name: install | Install dependencies
+      ansible.builtin.package:
+        name: "{{ grafana_dependencies }}"
+        state: present
+      register: _install_dep_packages
+      until: _install_dep_packages is succeeded
+      retries: 5
+      delay: 2
+
+- name: install | Remove conflicting grafana packages
+  ansible.builtin.package:
+    name: grafana-data
+    state: absent
+  register: _old_grafana_pkgs
+
+- name: install | Clean apt cache
+  ansible.builtin.command: apt clean
+  changed_when: _old_grafana_pkgs is changed
+  when:
+    - _old_grafana_pkgs is changed
+    - ansible_facts['pkg_mgr'] == "apt"
+
+- name: install | Add grafana repository file [RHEL/CentOS]
+  ansible.builtin.template:
+    src: "{{ grafana_yum_repo_template }}"
+    dest: "/etc/yum.repos.d/{{ grafana_yum_repo_template | basename | regex_replace('\\.j2$', '') }}"
+    force: true
+    backup: true
+    mode: "0644"
+  when:
+    - ansible_facts['pkg_mgr'] in ['yum', 'dnf']
+    - grafana_manage_repo
+
+- name: install | Signing key import
+  when:
+    - ansible_facts['pkg_mgr'] == "apt"
+    - grafana_manage_repo
+  environment: "{{ grafana_environment }}"
+  block:
+    - name: install | Create APT keyring directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: install | Download Grafana repository signing key
+      ansible.builtin.get_url:
+        url: https://apt.grafana.com/gpg.key
+        dest: /etc/apt/keyrings/grafana.asc
+        mode: "0644"
+      register: _grafana_apt_key
+      until: _grafana_apt_key is succeeded
+      retries: 5
+      delay: 2
+
+    - name: install | Add grafana repository [Debian/Ubuntu]
+      ansible.builtin.deb822_repository:
+        name: grafana
+        types: deb
+        uris: https://apt.grafana.com
+        suites: stable
+        components: main
+        signed_by: /etc/apt/keyrings/grafana.asc
+        state: present
+      register: _grafana_deb822_repository
+
+    # deb822_repository does not refresh the package cache, apt_repository did.
+    - name: install | Update apt cache [Debian/Ubuntu]  # noqa: no-handler
+      ansible.builtin.apt:
+        update_cache: true
+      register: _update_apt_cache
+      until: _update_apt_cache is succeeded
+      retries: 5
+      delay: 2
+      when:
+        - _grafana_deb822_repository is changed
+
+- name: install | Install grafana
+  ansible.builtin.package:
+    name: "{{ grafana_package }}"
+    state: "{{ (grafana_version == 'latest') | ternary('latest', 'present') }}"
+  register: _install_packages
+  until: _install_packages is succeeded
+  retries: 5
+  delay: 2
+  notify: Restart grafana

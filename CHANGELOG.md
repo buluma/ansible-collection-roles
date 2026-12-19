@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.2.0 (2026-12-19)
+
+**New roles:**
+
+- `grafana`: installs and configures Grafana, synced from [buluma/ansible-role-grafana v0.3.0](https://github.com/buluma/ansible-role-grafana/releases/tag/v0.3.0). Its Molecule run on 14 platforms (AlmaLinux/Rocky 8-10, Debian 12-13, Fedora 43-45, Ubuntu 22.04/24.04/26.04) checks Grafana health, VictoriaMetrics (prometheus type) and InfluxDB datasource provisioning, dashboard provisioning, and idempotence.
+- New collection dependency `community.grafana` (>=3.0.0). The role uses it to create datasources through the API when `grafana_use_provisioning: false`.
+
+**Not tested:** the role has not run on real hosts from this collection; its Molecule run is the evidence. Known limits: grafana.net dashboard downloads use `curl` on the controller and leave a temporary directory there, and the API datasource path does not pass `jsonData`.
+
 ## 5.1.1 (2026-11-22)
 
 **Fixes:**
