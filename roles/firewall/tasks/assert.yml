@@ -63,3 +63,51 @@
   when:
     - firewall_services is defined
     - item.state is defined
+
+- name: assert | Test if firewall_forwarding is set correctly
+  ansible.builtin.assert:
+    that:
+      - firewall_forwarding is defined
+      - firewall_forwarding is iterable
+      - firewall_forwarding is not string
+      - firewall_forwarding is not mapping
+    quiet: true
+
+- name: assert | Test if item in firewall_forwarding is set correctly
+  ansible.builtin.assert:
+    that:
+      - item is mapping
+      - item.interfaces is defined
+      - item.interfaces is iterable
+      - item.interfaces is not string
+      - item.interfaces is not mapping
+      - item.interfaces | length == 2
+      - item.interfaces | select('string') | list | length == 2
+      - item.interfaces | select('match', '^[A-Za-z0-9][A-Za-z0-9_.-]{0,14}$') | list | length == 2
+      - item.interfaces[0] != item.interfaces[1]
+    quiet: true
+  loop: "{{ firewall_forwarding }}"
+  loop_control:
+    label: "{{ item.interfaces | default('unset') }}"
+
+- name: assert | Test if firewall_forwarding_zone is set correctly
+  ansible.builtin.assert:
+    that:
+      - firewall_forwarding_zone is defined
+      - firewall_forwarding_zone is string
+      - firewall_forwarding_zone is match('^[A-Za-z0-9_-]{1,17}$')
+    quiet: true
+
+- name: assert | Test if firewall_forwarding_ipv4 is set correctly
+  ansible.builtin.assert:
+    that:
+      - firewall_forwarding_ipv4 is defined
+      - firewall_forwarding_ipv4 is boolean
+    quiet: true
+
+- name: assert | Test if firewall_forwarding_ipv6 is set correctly
+  ansible.builtin.assert:
+    that:
+      - firewall_forwarding_ipv6 is defined
+      - firewall_forwarding_ipv6 is boolean
+    quiet: true

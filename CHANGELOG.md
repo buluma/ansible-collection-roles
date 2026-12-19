@@ -1,5 +1,27 @@
 # Changelog
 
+## 5.3.0 (2026-12-19)
+
+**Changes:**
+
+- `firewall` (26.12.0): opt-in forwarding between interfaces, for example a WireGuard site-to-site gateway. It is off by default, and with default variables the role behaves exactly as before.
+  - **New variables:**
+    - `firewall_forwarding`: a list of `{interfaces: [A, B]}`. Each pair is forwarded both ways.
+    - `firewall_forwarding_zone`: firewalld only, default `internal`.
+    - `firewall_forwarding_ipv4` and `firewall_forwarding_ipv6`: set the kernel forwarding values through `ansible.posix.sysctl`. Both default to `false`.
+  - **How each backend does it:**
+    - ufw: route rules
+    - firewalld: the interfaces join the forwarding zone
+    - iptables: FORWARD accept rules before the existing reject
+  - **Known limits:**
+    - with firewalld, the forwarded interfaces get that zone's inbound rules, and `firewall_services` still applies only to the default zone
+    - removing a pair from the list does not remove its existing rules
+    - there is no NAT/masquerade
+
+**Known issue:** on Rocky Linux, AlmaLinux, and RHEL/CentOS Stream 9 and 10, the `firewall` role selects ufw instead of firewalld and fails ("Failed to find required executable ufw"). This was already the case in earlier releases. A fix is in progress.
+
+**Not tested:** the role has not run on real hosts from this collection; its Molecule run is the evidence. Since #44, that run applies ufw and firewalld rules for real.
+
 ## 5.2.1 (2026-12-19)
 
 **Fixes:**
