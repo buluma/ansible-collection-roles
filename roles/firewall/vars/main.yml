@@ -56,3 +56,10 @@ _firewall_iptables_rulefile:
 
 firewall_iptables_rulefile: "{{ _firewall_iptables_rulefile[ansible_facts['distribution'] ~ '-' ~ ansible_facts['distribution_major_version']] | default(_firewall_iptables_rulefile[ansible_facts['distribution']]
   | default(_firewall_iptables_rulefile['default'] )) }}"
+
+_firewall_sysctl_package:
+  default: procps
+  Alpine: procps-ng
+  RedHat: procps-ng
+
+firewall_sysctl_package: "{{ _firewall_sysctl_package[ansible_facts['os_family']] | default(_firewall_sysctl_package['default']) }}"
