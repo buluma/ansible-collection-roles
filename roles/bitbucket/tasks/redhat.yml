@@ -20,14 +20,21 @@
     priority: "{{ item.priority }}"
     state: "{{ item.state }}"
   loop: "{{ _yum_repository }}"
-- name: redhat | Yum versionlock delete
+- name: redhat | Install the DNF versionlock plugin
+  ansible.builtin.dnf:
+    name: dnf-command(versionlock)
+    state: present
+  when: _yum | selectattr('state', 'equalto', 'present') | list | length > 0
+- name: redhat | DNF versionlock delete
+  # Unlocking and restoring are transient and only needed during a real installation.
   changed_when: false
-  community.general.yum_versionlock:
-    name: "{{ item.name | regex_replace('^(.*)-[0-9]*:*[0-9]+\\..*$', '\\1-*') }}"
+  community.general.dnf_versionlock:
+    name: "{{ item.name | regex_replace('^(.*)-[0-9]*:*[0-9]+\\..*$', '\\1') }}"
     state: absent
-  failed_when: false
   loop: "{{ _yum }}"
-  when: item.state == "present"
+  when:
+    - item.state == "present"
+    - not ansible_check_mode
 - name: redhat | DNF install
   ansible.builtin.dnf:
     name: "{{ item.name }}"
@@ -37,11 +44,12 @@
     - Systemctl restart bitbucket.service
   register: result
   until: result is succeeded
-- name: redhat | Yum versionlock add
+- name: redhat | DNF versionlock add
   changed_when: false
-  community.general.yum_versionlock:
-    name: "{{ item.name | regex_replace('^(.*)-[0-9]*:*[0-9]+\\..*$', '\\1-*') }}"
+  community.general.dnf_versionlock:
+    name: "{{ item.name | regex_replace('^(.*)-[0-9]*:*[0-9]+\\..*$', '\\1') }}"
     state: present
-  failed_when: false
   loop: "{{ _yum }}"
-  when: item.state == "present"
+  when:
+    - item.state == "present"
+    - not ansible_check_mode

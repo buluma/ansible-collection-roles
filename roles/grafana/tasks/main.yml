@@ -109,9 +109,23 @@
     - grafana_run
 
 - name: Run Grafana dashboards tasks
-  ansible.builtin.import_tasks: dashboards.yml
   when: grafana_dashboards | length > 0 or found_dashboards | length > 0
   tags:
     - grafana_configure
     - grafana_dashboards
     - grafana_run
+  block:
+    - name: Run Grafana dashboards tasks
+      ansible.builtin.import_tasks: dashboards.yml
+  always:
+    - name: Remove the controller's temporary dashboard directory
+      become: false
+      delegate_to: localhost
+      run_once: true
+      ansible.builtin.file:
+        path: "{{ _tmp_dashboards.path }}"
+        state: absent
+      # The directory is new on every run, like its creation this is not a change.
+      changed_when: false
+      check_mode: false
+      when: _tmp_dashboards.path is defined

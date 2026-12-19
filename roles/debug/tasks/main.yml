@@ -12,6 +12,21 @@
     - ansible_facts['os_family'] != "Debian"
     - ansible_facts['distribution_version'] != "NA"
 
+# The internal "vars" dictionary is deprecated (removed in ansible-core 2.24),
+# so build the same view from the varnames and vars lookups. Names that only
+# trigger other deprecations are skipped: "vars" and "play_hosts" themselves,
+# and facts injected as top-level variables, which stay visible under
+# ansible_facts. Injected facts keep their own names (for example "packages"
+# from package_facts), so a user variable with the same name as a fact key is
+# skipped too. "_task" is added by ansible-core 2.22+ after "vars" is built, so
+# it was never part of the old output, and its value cannot be templated into
+# a variable.
 - name: Show vars
   ansible.builtin.debug:
-    var: vars
+    msg: >-
+      {%- set facts = ansible_facts.keys() | list -%}
+      {%- set names = q('ansible.builtin.varnames', '.+')
+            | reject('in', ['vars', 'play_hosts', '_task'] + facts)
+            | reject('in', facts | map('regex_replace', '^', 'ansible_'))
+            | list -%}
+      {{ dict(names | zip(q('ansible.builtin.vars', *names))) }}

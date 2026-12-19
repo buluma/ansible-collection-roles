@@ -1,5 +1,22 @@
 # Changelog
 
+## 5.2.1 (2026-12-19)
+
+**Fixes:**
+
+- `bitbucket`: installs failed on every platform because the role pinned Bitbucket 10.2.8, and the alvistack repositories only keep the newest 10.2 patch. The pin is now 10.2.11. The source role now has a daily workflow that opens a pull request for each new patch, so later bumps reach this collection with each sync. This copy also picks up the source role's changes since the 4.0.0 sync:
+  - opensuse keys are fetched over https, and apt keys are checked against a pinned fingerprint (ANS-60)
+  - unsupported repository platforms are rejected early with a message
+  - Yum version locks are replaced with DNF version locks (ANS-95)
+  - regenerated documentation
+- `debug`: the variable dump no longer uses the internal `vars` dictionary, which is deprecated and removed in ansible-core 2.24. Output now appears under `msg` instead of `vars`. A user variable named exactly like a fact key is left out of the dump.
+- `grafana` (v0.3.1):
+  - with `grafana_use_provisioning: false`, `jsonData` and `secureJsonData` are now passed through when datasources are created via the API
+  - grafana.net dashboards are downloaded with `get_url` instead of `curl`
+  - the temporary directory on the controller is removed after every run, including failed ones
+
+**Not tested:** these copies have not run on real hosts from this collection; each source role's Molecule run is the evidence.
+
 ## 5.2.0 (2026-12-19)
 
 **New roles:**
