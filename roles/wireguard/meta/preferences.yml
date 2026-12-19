@@ -1,0 +1,71 @@
+---
+platforms:
+  - name: EL
+    versions:
+      - "10"
+      - "9"
+  - name: Debian
+    versions:
+      - all
+  - name: Fedora
+    versions:
+      # Fedora 45's Python 3.15 can break the AnsiballZ wrapper.
+      - "44"
+      - "43"
+  - name: Ubuntu
+    versions:
+      - all
+
+custom_message: !unsafe |-
+  ## Usage
+
+  Configures a WireGuard interface and its explicit peers on Linux with systemd, kernel WireGuard support, and a distribution package that provides `wg-quick@.service`. Run the role with fact gathering and privilege escalation.
+
+  | Variable | Default | Purpose |
+  | --- | --- | --- |
+  | `wireguard_interface` | `wg0` | Interface name, up to 15 characters. |
+  | `wireguard_packages` | `wireguard-tools` and the distribution IP routing package | Packages supplying WireGuard and routing tools. |
+  | `wireguard_addresses` | `[]` | Required list of local IPv4 or IPv6 interface addresses with prefix lengths. |
+  | `wireguard_listen_port` | `null` | Fixed UDP listen port for hosts that receive connections. |
+  | `wireguard_private_key` | Empty | Required WireGuard private key. Supply it from Ansible Vault or another secret store. |
+  | `wireguard_peers` | `[]` | Explicit peers. Each requires `public_key` and a list of CIDRs in `allowed_ips`. Optional fields are `preshared_key`, `endpoint`, and `persistent_keepalive` in seconds. |
+
+  Configuration is stored as root in `/etc/wireguard/<interface>.conf` with mode `0600` inside a `0700` directory. The role enables the systemd unit at boot and restarts it when the managed configuration changes. Apply tunnel changes over an independent management connection because restarting briefly interrupts the tunnel.
+
+  ### Site-to-site and management access
+
+  The example configures a gateway with a remote site and a roaming management client. Set the vault-backed variables in inventory. Endpoint values are `host:port` or `[IPv6]:port`.
+
+  ```yaml
+  - name: Configure the VPN gateway
+    hosts: vpn_gateway
+    become: true
+    roles:
+      - role: wireguard
+        wireguard_private_key: "{{ vault_wireguard_gateway_private_key }}"
+        wireguard_addresses:
+          - 10.200.0.1/24
+        wireguard_listen_port: 51820
+        wireguard_peers:
+          - public_key: "{{ wireguard_remote_site_public_key }}"
+            allowed_ips:
+              - 10.200.0.2/32
+              - 192.168.40.0/24
+            endpoint: vpn.example.net:51820
+            persistent_keepalive: 25
+          - public_key: "{{ wireguard_management_public_key }}"
+            allowed_ips:
+              - 10.200.0.10/32
+  ```
+
+  On the remote site, configure the gateway peer with its public key and the gateway-side subnets in `allowed_ips`. Enable IP forwarding on site gateways, permit forwarding through their firewalls, and arrange return routes from each LAN. Allow inbound WireGuard UDP on listening endpoints. For host-only private management, configure the client to route the gateway's tunnel IP through its gateway peer and permit management traffic on the gateway's WireGuard interface.
+
+  This role owns the interface configuration. Manage forwarding, firewall policy, and LAN return routes separately.
+
+  ### Test
+
+  Run the integration playbook from the role directory against a disposable systemd Linux host with WireGuard kernel support and working package repositories. The playbook checks input rejection, file permissions, live peer routes, and repeat-run idempotence.
+
+  ```sh
+  ANSIBLE_ROLES_PATH=.. ansible-playbook -i <test-inventory> tests/converge.yml
+  ```

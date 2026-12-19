@@ -10,6 +10,7 @@ collections:
   - name: community.crypto
   - name: community.docker
   - name: community.general
+  - name: community.grafana
   - name: community.postgresql
   - name: community.windows
   - name: community.zabbix

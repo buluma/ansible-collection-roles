@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.2.0 (2026-12-19)
+
+**New roles:**
+
+- `grafana`: installs and configures Grafana, synced from [buluma/ansible-role-grafana v0.3.0](https://github.com/buluma/ansible-role-grafana/releases/tag/v0.3.0). Its Molecule run on 14 platforms (AlmaLinux/Rocky 8-10, Debian 12-13, Fedora 43-45, Ubuntu 22.04/24.04/26.04) checks Grafana health, VictoriaMetrics (prometheus type) and InfluxDB datasource provisioning, dashboard provisioning, and idempotence.
+- `wireguard`: configures a WireGuard interface with explicitly listed peers (site-to-site tunnels and private management access), synced from [buluma/ansible-role-wireguard 26.12.0](https://github.com/buluma/ansible-role-wireguard/releases/tag/26.12.0). Interface and peer settings are validated before anything is written, so values cannot inject extra `wg-quick` directives. The role owns only the interface: IP forwarding, firewall policy and LAN return routes are managed separately. Its Molecule run on 11 platforms (AlmaLinux/Rocky 9-10, Debian 12-13, Fedora 43-44, Ubuntu 22.04/24.04/26.04) checks the running key pair, listen port, peer, address and routes, the rejection of injected directives, and idempotence. It does not send traffic through a tunnel.
+- New collection dependency `community.grafana` (>=3.0.0). The role uses it to create datasources through the API when `grafana_use_provisioning: false`.
+
+**Not tested:** neither role has run on real hosts from this collection; each role's Molecule run is the evidence. Known `grafana` limits: grafana.net dashboard downloads use `curl` on the controller and leave a temporary directory there, and the API datasource path does not pass `jsonData`.
+
 ## 5.1.1 (2026-11-22)
 
 **Fixes:**

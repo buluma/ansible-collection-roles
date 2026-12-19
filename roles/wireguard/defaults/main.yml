@@ -1,0 +1,9 @@
+---
+wireguard_interface: wg0
+wireguard_packages:
+  - wireguard-tools
+  - "{{ (ansible_facts.os_family == 'RedHat') | ternary('iproute', 'iproute2') }}"
+wireguard_addresses: []
+wireguard_listen_port: null
+wireguard_private_key: ""
+wireguard_peers: []
