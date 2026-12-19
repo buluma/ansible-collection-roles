@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.3.1 (2026-12-19)
+
+**Fixes:**
+
+- `firewall` (26.12.1): on Rocky Linux, AlmaLinux, and RHEL/CentOS Stream 9 and 10, the role now selects firewalld instead of ufw, which those systems do not ship. Before, it installed firewalld and then failed with "Failed to find required executable ufw". This fixes the known issue listed in 5.3.0. Any platform without a more specific entry now falls back to its OS family (RedHat and Suse use firewalld) before the ufw default, so SLES and openSUSE Tumbleweed also get firewalld; those two are not covered by CI. Debian, Ubuntu, Alpine, Fedora, CentOS/RHEL 7-8 and openSUSE Leap keep the backend they had.
+
+**Not tested:** the role has not run on real hosts from this collection. Its Molecule run, which applies firewalld rules for real on Rocky and AlmaLinux 9 and 10, is the evidence.
+
 ## 5.3.0 (2026-12-19)
 
 **Changes:**
