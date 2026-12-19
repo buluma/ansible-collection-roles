@@ -1,0 +1,69 @@
+---
+- name: Validate WireGuard interface settings
+  ansible.builtin.assert:
+    that:
+      - wireguard_interface is string
+      - wireguard_interface is match('^[A-Za-z0-9][A-Za-z0-9_.-]{0,14}\Z')
+      - wireguard_private_key is string
+      - wireguard_private_key is match('^[A-Za-z0-9+/]{43}=\Z')
+      - wireguard_addresses is sequence and wireguard_addresses is not string and wireguard_addresses is not mapping
+      - wireguard_addresses | length > 0
+      - wireguard_addresses | reject('match', wireguard_cidr_pattern) | list | length == 0
+      - wireguard_listen_port is none or (wireguard_listen_port is integer and 1 <= wireguard_listen_port <= 65535)
+      - wireguard_peers is sequence and wireguard_peers is not string and wireguard_peers is not mapping
+  no_log: true
+
+- name: Validate WireGuard peers
+  ansible.builtin.assert:
+    that:
+      - item is mapping
+      - item.keys() | difference(['public_key', 'preshared_key', 'allowed_ips', 'endpoint', 'persistent_keepalive']) | length == 0
+      - item.public_key is defined and item.public_key is string
+      - item.public_key is match('^[A-Za-z0-9+/]{43}=\Z')
+      - item.preshared_key is undefined or (item.preshared_key is string and item.preshared_key is match('^[A-Za-z0-9+/]{43}=\Z'))
+      - item.allowed_ips is defined and item.allowed_ips is sequence and item.allowed_ips is not string and item.allowed_ips is not mapping
+      - item.allowed_ips | length > 0
+      - item.allowed_ips | reject('match', wireguard_cidr_pattern) | list | length == 0
+      - item.endpoint is undefined or (item.endpoint is string and item.endpoint is match(wireguard_endpoint_pattern))
+      - item.endpoint is undefined or 1 <= (item.endpoint.split(':') | last | int) <= 65535
+      - item.persistent_keepalive is undefined or (item.persistent_keepalive is integer and 0 <= item.persistent_keepalive <= 65535)
+  loop: "{{ wireguard_peers }}"
+  no_log: true
+
+- name: Require unique WireGuard peer public keys
+  ansible.builtin.assert:
+    that:
+      - wireguard_peers | map(attribute='public_key') | unique(case_sensitive=true) | length == wireguard_peers | length
+  no_log: true
+
+- name: Install WireGuard tools
+  ansible.builtin.package:
+    name: "{{ wireguard_packages }}"
+    state: present
+
+- name: Protect the WireGuard configuration directory
+  ansible.builtin.file:
+    path: /etc/wireguard
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Configure the WireGuard interface
+  ansible.builtin.template:
+    src: wg.conf.j2
+    dest: "/etc/wireguard/{{ wireguard_interface }}.conf"
+    owner: root
+    group: root
+    mode: "0600"
+  diff: false
+  no_log: true
+  register: wireguard_config
+
+- name: Enable and start the WireGuard interface
+  ansible.builtin.systemd_service:
+    name: "wg-quick@{{ wireguard_interface }}.service"
+    enabled: true
+    state: "{{ wireguard_config.changed | ternary('restarted', 'started') }}"
+  register: wireguard_service
+  no_log: true
