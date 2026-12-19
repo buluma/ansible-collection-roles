@@ -51,7 +51,7 @@ The machine needs to be prepared. In CI this is done using [`molecule/default/pr
 
   pre_tasks:
     - name: Install sudo if missing
-      ansible.builtin.raw: "{{ ansible_pkg_mgr | default('dnf') }} install -y sudo"
+      ansible.builtin.raw: "{{ ansible_facts['pkg_mgr'] | default('dnf') }} install -y sudo"
       become: false
       changed_when: false
       failed_when: false
@@ -102,7 +102,7 @@ rclone_packages:
   - unzip
 rclone_release: stable
 rclone_setup_tmp_dir: /tmp/rclone_setup
-rclone_version: "{{ ansible_local.rclone.version | default('0.0.0') }}"
+rclone_version: "{{ ansible_facts['ansible_local'].rclone.version | default('0.0.0') }}"
 ```
 
 ## [Requirements](#requirements)

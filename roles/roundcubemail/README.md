@@ -135,6 +135,8 @@ roundcubemail_smtp_pass: ""
 
 ## [Requirements](#requirements)
 
+Install the roles and collections in `requirements.yml`. Database operations use the read-only engine probe in `buluma.mysql` to select the matching collection.
+
 - pip packages listed in [requirements.txt](https://github.com/buluma/ansible-role-roundcubemail/blob/master/requirements.txt).
 
 ## [State of used roles](#state-of-used-roles)

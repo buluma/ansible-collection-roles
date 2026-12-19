@@ -1,12 +1,14 @@
 ---
 collections:
-  - name: ansible.posix
+  - name: ansible.mariadb
   - name: ansible.mysql
+  - name: ansible.posix
 roles:
   - name: buluma.bootstrap
   - name: buluma.ca_certificates
   - name: buluma.core_dependencies
   - name: buluma.container_docs
   - name: buluma.mysql
+    version: "26.12.0"
   - name: buluma.selinux
   - name: buluma.zabbix_repository

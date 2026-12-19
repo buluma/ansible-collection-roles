@@ -13,12 +13,27 @@
   changed_when: true
 - name: Import zabbix schema
   ansible.mysql.mysql_db:
+  args: &zabbix_import_args
     login_host: "{{ zabbix_server_database_host | default(omit) }}"
     login_password: "{{ zabbix_server_database_password }}"
     login_user: "{{ zabbix_server_database_user }}"
     name: "{{ zabbix_server_database_name }}"
     state: import
     target: "{{ _zabbix_schema_sql | default('/usr/share/zabbix-sql-scripts/mysql/server.sql') }}"
+  when:
+    - not ansible_check_mode
+    - mysql_engine_probe.engine == 'mysql'
+  no_log: true
+
+- name: Import the Zabbix schema on MariaDB
+  listen: Import zabbix schema
+  ansible.mariadb.mariadb_db:
+  args: *zabbix_import_args
+  when:
+    - not ansible_check_mode
+    - mysql_engine_probe.engine == 'mariadb'
+  no_log: true
+
 - name: Restart zabbix_server
   ansible.builtin.service:
     name: zabbix-server

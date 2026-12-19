@@ -43,8 +43,21 @@
     - latest_file is defined
     - object.type == "mysql"
     - latest_file_extension in [ ".gz", ".tgz", ".tar", ".zip" ]
+- name: object | Detect the database engine for this restore
+  ansible.builtin.include_role:
+    name: buluma.roles.mysql
+    tasks_from: detect_engine
+  vars:
+    mysql_probe_connection:
+      login_password: "{{ restore_mysql_password | default(None) }}"
+      login_unix_socket: "{{ restore_mysql_socket }}"
+      login_user: "{{ restore_mysql_username | default(None) }}"
+  when:
+    - latest_file is defined
+    - object.type == "mysql"
 - name: object | Import mysql database
   ansible.mysql.mysql_db:
+  args: &sql_restore_args
     login_password: "{{ restore_mysql_password | default(omit) }}"
     login_unix_socket: "{{ restore_mysql_socket }}"
     login_user: "{{ restore_mysql_username | default(omit) }}"
@@ -54,6 +67,16 @@
   when:
     - latest_file is defined
     - object.type == "mysql"
+    - mysql_engine_probe.engine == 'mysql'
+
+- name: object | Import MariaDB database
+  ansible.mariadb.mariadb_db:
+  args: *sql_restore_args
+  when:
+    - latest_file is defined
+    - object.type == "mysql"
+    - mysql_engine_probe.engine == 'mariadb'
+
 - name: object | Unarchive postgres object
   ansible.builtin.unarchive:
     dest: "{{ restore_remote_directory }}"

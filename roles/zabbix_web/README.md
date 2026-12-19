@@ -83,23 +83,12 @@ The machine needs to be prepared. In CI this is done using [`molecule/default/pr
     - role: buluma.zabbix_repository
     - role: buluma.core_dependencies
     - role: buluma.mysql
-
-  tasks:
-    - name: Create zabbix database
-      ansible.mysql.mysql_db:
-        login_user: root
-        login_password: "{{ mysql_root_password }}"
-        name: zabbix
-        state: present
-
-    - name: Create zabbix database user
-      ansible.mysql.mysql_user:
-        login_user: root
-        login_password: "{{ mysql_root_password }}"
-        name: zabbix
-        password: zabbix
-        priv: "zabbix.*:ALL"
-        state: present
+      mysql_databases:
+        - name: zabbix
+      mysql_users:
+        - name: zabbix
+          password: zabbix
+          priv: "zabbix.*:ALL"
 
 # buluma.zabbix_server imports the zabbix schema via a handler flushed
 # during its own role execution, before this file's first play ever

@@ -24,7 +24,7 @@
 # Separator for the pre-commit handler parser.
 - name: Re-read facts after adding custom fact
   ansible.builtin.setup:
-    filter: ansible_facts['local']
+    filter: ansible_local
   become: true
 - name: Rclone version checks
   when:
@@ -56,7 +56,9 @@
         rclone_version: "{{ rclone_latest_beta_version.content | replace('rclone v', '', 1) | trim }}"
 - name: Install the binary
   ansible.builtin.import_tasks: install-bin.yml
-  when: (((not ansible_facts['local'].rclone.installed|d())|bool) or (ansible_facts['local'].rclone.installed_version|d("0.0.0")) != rclone_version)
+  when: >-
+    not (ansible_facts['ansible_local'].rclone.installed | default(false) | bool)
+    or (ansible_facts['ansible_local'].rclone.installed_version | default('0.0.0')) != rclone_version
 - name: Install configs
   become: true
   when: rclone_configs is defined

@@ -26,7 +26,7 @@ This example is taken from [`molecule/default/converge.yml`](https://github.com/
     # Computed per-host so master and replica each point at the other node,
     # rather than a fixed global value.
     postgresql_replication__other_nodes: "{{ groups[postgresql_replication__group] | difference([inventory_hostname]) }}"
-    postgresql_replication__master_node_address: "{{ hostvars[groups[postgresql_replication__group_master][0]]['ansible_default_ipv4']['address'] }}"
+    postgresql_replication__master_node_address: "{{ hostvars[groups[postgresql_replication__group_master][0]]['ansible_facts']['default_ipv4']['address'] }}"
   roles:
     # enix.postgresql has to run in the same play as our role, not in
     # prepare.yml: its postgresql__* vars come from its own vars/main.yml,
@@ -91,7 +91,7 @@ The machine needs to be prepared. In CI this is done using [`molecule/default/pr
 
   pre_tasks:
     - name: Install sudo if missing
-      ansible.builtin.raw: "{{ ansible_pkg_mgr | default('dnf') }} install -y sudo"
+      ansible.builtin.raw: "{{ ansible_facts['pkg_mgr'] | default('dnf') }} install -y sudo"
       become: false
       changed_when: false
       failed_when: false
@@ -168,7 +168,7 @@ The following roles are used to prepare a system. You can prepare your system in
 | Requirement | GitHub |
 |-------------|--------|
 |[buluma.bootstrap](https://galaxy.ansible.com/buluma/bootstrap)|[![Build Status GitHub](https://github.com/buluma/ansible-role-bootstrap/workflows/Ansible%20Molecule/badge.svg)](https://github.com/buluma/ansible-role-bootstrap/actions)|
-|enix.postgresql (installed from [buluma/ansible-postgresql](https://github.com/buluma/ansible-postgresql), a fork replacing the removed `apt_key` module - see `requirements.yml`)|[buluma/ansible-postgresql](https://github.com/buluma/ansible-postgresql)|
+|enix.postgresql (installed from [buluma/ansible-postgresql](https://github.com/buluma/ansible-postgresql), a fork using a scoped signing key and a deb822 APT repository - see `requirements.yml`)|[buluma/ansible-postgresql](https://github.com/buluma/ansible-postgresql)|
 
 ## [Context](#context)
 

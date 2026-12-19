@@ -62,6 +62,42 @@ custom_message: !unsafe |-
 
   This role owns the interface configuration. Manage forwarding, firewall policy, and LAN return routes separately.
 
+  ### Private management with the firewall and openssh roles
+
+  This example gives a management client SSH access to a host over the tunnel. [buluma.firewall](https://github.com/buluma/ansible-role-firewall) opens SSH and the WireGuard UDP port with ufw or firewalld, and [buluma.openssh](https://github.com/buluma/ansible-role-openssh) configures sshd. Install both roles and the `ansible.posix` and `community.general` collections they use.
+
+  ```yaml
+  - name: Configure private management access
+    hosts: managed_hosts
+    become: true
+    roles:
+      - role: buluma.roles.wireguard
+        wireguard_private_key: "{{ vault_wireguard_host_private_key }}"
+        wireguard_addresses:
+          - 10.200.0.1/24
+        wireguard_listen_port: 51820
+        wireguard_peers:
+          - public_key: "{{ wireguard_management_public_key }}"
+            allowed_ips:
+              - 10.200.0.10/32
+      - role: buluma.roles.firewall
+        firewall_services:
+          - name: ssh
+          - name: 51820
+            protocol: udp
+      - role: buluma.roles.openssh
+        openssh_password_authentication: "no"
+        openssh_permit_root_login: prohibit-password
+  ```
+
+  The management client then connects to `10.200.0.1` through its tunnel.
+
+  - Leave `openssh_listen_addresses` at its default of all addresses. If sshd listens only on the tunnel address, it fails to start at boot whenever it starts before `wg-quick@<interface>`, and a broken tunnel leaves no way in.
+  - buluma.firewall only opens ports. It cannot limit a port to the WireGuard interface or to a source address, so with this example SSH stays reachable on every interface. Keep `ssh` in `firewall_services`, because ufw blocks other incoming connections once it is enabled. To accept SSH only through the tunnel, replace the `ssh` entry with an interface rule managed outside these roles, such as `ufw allow in on wg0 to any port 22 proto tcp`, and apply it from a console in case it locks you out.
+  - On Rocky Linux and AlmaLinux 9 and 10 it needs buluma.firewall 26.12.1 or later; earlier versions select ufw there but install firewalld. It is tested on Debian, Ubuntu, Fedora, Rocky Linux and AlmaLinux.
+
+  The `management` Molecule scenario applies this combination and checks that the tunnel is up, that the active firewall allows SSH and the WireGuard port, and that sshd answers on the tunnel address: `molecule test -s management`.
+
   ### Test
 
   Run the integration playbook from the role directory against a disposable systemd Linux host with WireGuard kernel support and working package repositories. The playbook checks input rejection, file permissions, live peer routes, and repeat-run idempotence.

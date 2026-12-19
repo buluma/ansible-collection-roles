@@ -5,4 +5,4 @@ roles:
   - name: buluma.bootstrap
   - name: enix.postgresql
     src: https://github.com/buluma/ansible-postgresql.git
-    version: v2.1.2-signed-by
+    version: "921e81b96b139e172537d5db89be44515d4e2ca6"

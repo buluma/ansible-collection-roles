@@ -1,7 +1,7 @@
 ---
 _zabbix_server_requirements:
   Debian:
-    - python3-mysqldb
+    - python3-pymysql
   RedHat:
     - python3-PyMySQL
   RedHat-7:

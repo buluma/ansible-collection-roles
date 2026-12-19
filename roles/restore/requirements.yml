@@ -1,12 +1,15 @@
 ---
 collections:
+  - name: ansible.mariadb
   - name: ansible.mysql
   - name: community.postgresql
 roles:
   - name: buluma.backup
+    version: "v26.12.0"
   - name: buluma.bootstrap
   - name: buluma.core_dependencies
   - name: buluma.mysql
+    version: "26.12.0"
   - name: buluma.buildtools
   - name: buluma.epel
   - name: buluma.python_pip

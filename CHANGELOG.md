@@ -1,5 +1,32 @@
 # Changelog
 
+## 5.4.0 (2026-12-19)
+
+This release syncs every role from the merged state of its source repository (the default branch, not local checkouts). 85 roles changed: 29 with role changes, listed below, and 56 with regenerated documentation only.
+
+**Changes:**
+
+- `mysql`:
+  - MariaDB servers are detected at run time, and their databases and users are now managed with the `ansible.mariadb` collection (new collection dependency, `>=6.0.0`). MySQL servers keep using `ansible.mysql`.
+  - MySQL 8.4 is supported: the root password is set with `caching_sha2_password`.
+  - The role automates the server through PyMySQL.
+  - The role ships its own `mysql_server_engine` module in `library/` for the server detection.
+- `backup`, `restore`, `roundcubemail` and `zabbix_server`: SQL backups, restores and schema imports are routed to `ansible.mariadb` or `ansible.mysql` by the detected server engine. `roundcubemail` and `zabbix_server` also use PyMySQL for their database steps.
+- `fish`: repository keys that are expired or revoked are rejected before the repository is configured. The EL 7 and Fedora 28-30 repository mappings are removed, because those repositories have no fish builds.
+- `nodejs`: switching between legacy NodeSource repository versions works again.
+- `openjdk`: RPM repository keys are imported from verified local files. The EL repository mappings are fixed for AlmaLinux 8, CentOS 8 and 9, and RHEL 8.
+- `perforce`: on SUSE, the role uses the configured Python interpreter.
+- `telegraf`: the SUSE repository mappings are fixed.
+- `zabbix_repository`: Zabbix keys are verified before the repository is installed.
+- `bind`, `datadog`, `git`, `lemp_stack`, `rclone` and `sonarqube`: facts are read from `ansible_facts` instead of injected top-level variables, which ansible-core deprecates. Variable names and defaults are unchanged.
+- `anaconda`, `mediawiki`, `moodle`, `postgresql_replication` and `zabbix_web`: only their `requirements.yml` changed (test and core dependency updates). `postgresql_replication` now pins its deb822 PostgreSQL dependency.
+- `glusterfs`: the source role now installs a patched fork of `gluster.gluster` from git (version `1.0.3-buluma.1`). A collection cannot depend on a git source, so this collection keeps `gluster.gluster >=1.0.0` from Galaxy, as before, and does not include that patch.
+- `htpasswd`, `jitsi`, `netdata`, `rsyslog`, `sensu` and `wireguard`: documentation only (`meta/preferences.yml` and README). `netdata` lists its tested platforms again. `wireguard` documents the private management example with the `firewall` and `openssh` roles, which now runs on Rocky Linux and AlmaLinux too.
+- Regenerated documentation only: `azure_cli`, `bamboo`, `bareos_fd`, `beats`, `buildkit`, `centos_base`, `crowd`, `demo`, `dhcpd`, `digitalocean_agent`, `docker`, `drush`, `elasticsearch`, `enpass`, `erlang`, `etherpad`, `gimp`, `gitlab`, `gitlab_runner`, `haproxy`, `irslackd`, `jenkins`, `jira`, `kernel`, `kibana`, `local`, `logstash`, `mailhog`, `mate`, `maven`, `memcached`, `metricbeat`, `mssql`, `nfs`, `nsswitch`, `nvim`, `obsproject`, `owncloud`, `postfix`, `rabbitvcs`, `remi`, `revealmd`, `rpmfusion`, `ruby_gems`, `rundeck`, `security`, `tfe`, `tomcat`, `transmission`, `update_pip_packages`, `vagrant`, `varnish`, `vault_configuration`, `vector`, `virtualbox`, `xinetd`.
+- Collection tooling: `UPDATING.sh` now copies each role's `library/` directory, except `f5ansible`, whose vendored F5 modules are not used by its tasks. `check_modules.py` accepts modules from a role's own `library/`.
+
+**Not tested:** none of these copies have run on real hosts from this collection. Each source role's Molecule run is the evidence.
+
 ## 5.3.1 (2026-12-19)
 
 **Fixes:**

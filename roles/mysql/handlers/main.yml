@@ -14,8 +14,31 @@
   ansible.mysql.mysql_user:
     login_unix_socket: "{{ mysql_socket }}"
     login_user: root
+    login_password: "{{ mysql_root_password if _mysql_use_sha2_auth else '' }}"
+    check_implicit_admin: "{{ true if _mysql_use_sha2_auth else omit }}"
+    config_file: "{{ '' if _mysql_use_sha2_auth else omit }}"
+    name: root
+    password: "{{ mysql_root_password if not _mysql_use_sha2_auth else omit }}"
+    plugin: "{{ 'caching_sha2_password' if _mysql_use_sha2_auth and mysql_root_password | length > 0 else omit }}"
+    plugin_auth_string: "{{ mysql_root_password if _mysql_use_sha2_auth and mysql_root_password | length > 0 else omit }}"
+    salt: "{{ ([inventory_hostname, 'root', 'localhost'] | to_json | hash('sha256'))[:20]
+      if _mysql_use_sha2_auth and mysql_root_password | length > 0 else omit }}"
+    state: present
+  no_log: true
+  when:
+    - _mysql_server_version is not skipped
+    - not _mysql_is_mariadb
+
+- name: Set MariaDB root password
+  listen: Set root password
+  ansible.mariadb.mariadb_user:
+    login_unix_socket: "{{ mysql_socket }}"
+    login_user: root
     login_password: ""
     name: root
     password: "{{ mysql_root_password }}"
     state: present
   no_log: true
+  when:
+    - _mysql_server_version is not skipped
+    - _mysql_is_mariadb

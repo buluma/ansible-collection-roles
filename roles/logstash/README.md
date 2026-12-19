@@ -66,25 +66,34 @@ The machine needs to be prepared. In CI this is done using [`molecule/default/pr
     - name: Gather facts
       ansible.builtin.setup:
 
-    - name: Install gnupg for apt key handling
-      ansible.builtin.package:
-        name: gnupg
-        state: present
+    - name: Configure Elastic packages (Debian)
       when: ansible_facts['os_family'] == 'Debian'
+      block:
+        - name: Install python3-debian
+          ansible.builtin.apt:
+            name: python3-debian
+            state: present
 
-    - name: Add Elastic GPG key (Debian)
-      ansible.builtin.get_url:
-        url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
-        dest: /etc/apt/trusted.gpg.d/elastic.asc
-        mode: "0644"
-      when: ansible_facts['os_family'] == 'Debian'
+        - name: Remove legacy Elastic APT source
+          ansible.builtin.file:
+            path: /etc/apt/sources.list.d/elastic-7.x.list
+            state: absent
 
-    - name: Add Elastic apt repository
-      ansible.builtin.apt_repository:
-        repo: "deb https://artifacts.elastic.co/packages/7.x/apt stable main"
-        state: present
-        filename: elastic-7.x
-      when: ansible_facts['os_family'] == 'Debian'
+        - name: Add Elastic APT repository
+          ansible.builtin.deb822_repository:
+            name: elastic-7.x
+            types: deb
+            uris: https://artifacts.elastic.co/packages/7.x/apt
+            suites: stable
+            components: main
+            signed_by: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+            state: present
+          register: logstash_elastic_repository
+
+        - name: Update APT cache for Elastic packages  # noqa: no-handler
+          ansible.builtin.apt:
+            update_cache: true
+          when: logstash_elastic_repository is changed
 
     - name: Add Elastic GPG key (RedHat/Fedora)
       ansible.builtin.rpm_key:

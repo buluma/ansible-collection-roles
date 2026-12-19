@@ -1,9 +1,10 @@
 ---
 collections:
+  - name: ansible.mariadb
+  - name: ansible.mysql
   - name: community.zabbix
   - name: ansible.posix
   - name: community.crypto
-  - name: ansible.mysql
 roles:
   - name: buluma.bootstrap
   - name: buluma.buildtools
@@ -13,9 +14,11 @@ roles:
   - name: buluma.epel
   - name: buluma.httpd
   - name: buluma.mysql
+    version: "26.12.0"
   - name: buluma.openssl
   - name: buluma.php
   - name: buluma.python_pip
   - name: buluma.selinux
   - name: buluma.zabbix_repository
   - name: buluma.zabbix_server
+    version: "26.12.0"

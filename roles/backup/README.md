@@ -63,10 +63,27 @@ The machine needs to be prepared. In CI this is done using [`molecule/default/pr
   roles:
     - role: buluma.bootstrap
     - role: buluma.mysql
+      mysql_databases:
+        - name: test_db
     - role: buluma.buildtools
     - role: buluma.epel
     - role: buluma.python_pip
     - role: buluma.postgres
+
+  tasks:
+    - name: Install psycopg2-binary
+      ansible.builtin.pip:
+        name: psycopg2-binary
+        state: present
+      when:
+        - ansible_facts['os_family'] != "Debian"
+
+    - name: Create test_db in postgres
+      community.postgresql.postgresql_db:
+        name: test_db
+        state: present
+      become_user: postgres
+      become: true
 ```
 
 Also see a [full explanation and example](https://buluma.github.io/how-to-use-these-roles.html) on how to use these roles.
@@ -101,6 +118,8 @@ backup_objects:
 ```
 
 ## [Requirements](#requirements)
+
+Install the roles and collections in `requirements.yml`. Database operations use the read-only engine probe in `buluma.mysql` to select the matching collection.
 
 - pip packages listed in [requirements.txt](https://github.com/buluma/ansible-role-backup/blob/master/requirements.txt).
 

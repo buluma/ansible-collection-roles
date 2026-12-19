@@ -3,12 +3,25 @@
 
 - name: Import mysql table layout
   ansible.mysql.mysql_db:
+  args: &roundcube_import_args
     state: import
     name: "{{ roundcubemail_database_name }}"
     target: "{{ roundcubemail_database_target }}"
     login_host: "{{ roundcubemail_database_host }}"
     login_user: "{{ roundcubemail_database_user }}"
     login_password: "{{ roundcubemail_database_password }}"
+  when:
+    - not ansible_check_mode
+    - mysql_engine_probe.engine == 'mysql'
+  no_log: true
+
+- name: Import MariaDB table layout
+  listen: Import mysql table layout
+  ansible.mariadb.mariadb_db:
+  args: *roundcube_import_args
+  when:
+    - not ansible_check_mode
+    - mysql_engine_probe.engine == 'mariadb'
   no_log: true
 
 - name: Create roundcubemail selinux mod
