@@ -47,9 +47,13 @@ _firewall_service:
   RedHat-8: firewalld
   Fedora: firewalld
   openSUSE Leap: firewalld
+  # Fallbacks by os_family, so EL rebuilds (Rocky, AlmaLinux, RHEL and CentOS
+  # Stream 9+) use firewalld, matching _firewall_packages.
+  RedHat: firewalld
+  Suse: firewalld
 
 firewall_service: "{{ _firewall_service[ansible_facts['distribution'] ~ '-' ~ ansible_facts['distribution_major_version']] | default (_firewall_service[ansible_facts['distribution']]
-  | default (_firewall_service['default'] )) }}"
+  | default (_firewall_service[ansible_facts['os_family']] | default (_firewall_service['default'] ))) }}"
 
 _firewall_iptables_rulefile:
   Alpine: /etc/iptables/rules-save

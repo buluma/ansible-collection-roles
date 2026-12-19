@@ -1,7 +1,7 @@
 ---
 namespace: buluma
 name: roles
-version: 5.3.0
+version: 5.3.1
 readme: README.md
 authors:
   - Michael Buluma <me@buluma.me.ke>
