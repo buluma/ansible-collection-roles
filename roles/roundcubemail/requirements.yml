@@ -5,6 +5,7 @@ roles:
   - name: buluma.epel
   - name: buluma.httpd
   - name: buluma.mysql
+    version: "26.12.0"
   - name: buluma.ca_certificates
   - name: buluma.openssl
   - name: buluma.php
@@ -12,6 +13,7 @@ roles:
   - name: buluma.reboot
   - name: buluma.selinux
 collections:
+  - name: ansible.mariadb
   - name: ansible.mysql
   - name: ansible.posix
   - name: community.crypto

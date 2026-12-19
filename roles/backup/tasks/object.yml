@@ -11,11 +11,20 @@
 
 - name: object | Dump mysql object
   ansible.mysql.mysql_db:
+  args: &sql_backup_args
     name: "{{ object.name }}"
     state: dump
     target: "{{ backup_remote_directory }}/{{ object.type }}-{{ object.name }}-{{ backup_timestamp }}.sql"
   when:
     - object.type == "mysql"
+    - mysql_engine_probe.engine == 'mysql'
+
+- name: object | Dump MariaDB object
+  ansible.mariadb.mariadb_db:
+  args: *sql_backup_args
+  when:
+    - object.type == "mysql"
+    - mysql_engine_probe.engine == 'mariadb'
 
 - name: object | Dump postgres object
   community.postgresql.postgresql_db:

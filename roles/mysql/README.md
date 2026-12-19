@@ -2,6 +2,10 @@
 
 Install and configure mysql on your system.
 
+Install the collections in `requirements.yml`. The role uses `ansible.mysql` for MySQL servers and `ansible.mariadb` for MariaDB servers.
+
+Other roles can include `buluma.mysql` with `tasks_from: detect_engine` to identify an existing server without provisioning it. Pass the database connection options in `mysql_probe_connection` and read `mysql_engine_probe.engine` for `mysql` or `mariadb`. The probe uses PyMySQL or mysqlclient on the managed host.
+
 |GitHub|Issues|Pull Requests|Version|Downloads|
 |------|------|-------------|-------|---------|
 |[![github](https://github.com/buluma/ansible-role-mysql/actions/workflows/molecule.yml/badge.svg)](https://github.com/buluma/ansible-role-mysql/actions/workflows/molecule.yml)|[![Issues](https://img.shields.io/github/issues/buluma/ansible-role-mysql.svg)](https://github.com/buluma/ansible-role-mysql/issues/)|[![PullRequests](https://img.shields.io/github/issues-pr-closed-raw/buluma/ansible-role-mysql.svg)](https://github.com/buluma/ansible-role-mysql/pulls/)|[![Version](https://img.shields.io/github/release/buluma/ansible-role-mysql.svg)](https://github.com/buluma/ansible-role-mysql/releases/)|[![Ansible Role](https://img.shields.io/ansible/role/d/buluma/mysql)](https://galaxy.ansible.com/ui/standalone/roles/buluma/mysql/documentation)|

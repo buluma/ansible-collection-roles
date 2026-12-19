@@ -1,3 +1,4 @@
 ---
 - name: Update facts
-  ansible.builtin.set_fact: setup
+  ansible.builtin.setup:
+    filter: ansible_local

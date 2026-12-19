@@ -30,11 +30,24 @@
   ansible.builtin.command:
     cmd: "gunzip {{ _zabbix_schema_gz }}"
     creates: "{{ _zabbix_schema_sql }}"
+  register: _zabbix_schema_unarchive
   when: _zabbix_sql_gz.matched > 0
   notify:
     - Import zabbix schema
     - Restart zabbix_server
 # Separator for the pre-commit handler parser.
+- name: Detect the database engine for the Zabbix schema import
+  ansible.builtin.include_role:
+    name: buluma.roles.mysql
+    tasks_from: detect_engine
+  vars:
+    mysql_probe_connection:
+      login_host: "{{ zabbix_server_database_host | default('localhost') }}"
+      login_user: "{{ zabbix_server_database_user }}"
+      login_password: "{{ zabbix_server_database_password }}"
+  when:
+    - _zabbix_schema_unarchive is changed
+    - not ansible_check_mode
 - name: Configure selinux
   when:
     - ansible_facts['selinux'].status is defined

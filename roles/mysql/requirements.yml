@@ -2,5 +2,6 @@
 roles:
   - name: buluma.bootstrap
 collections:
+  - name: ansible.mariadb
   - name: ansible.mysql
   - name: community.general

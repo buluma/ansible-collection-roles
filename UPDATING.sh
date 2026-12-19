@@ -7,7 +7,11 @@ for role in ../ansible-role-* ; do
   if [ ! -d roles/${short} ] ; then
     mkdir "roles/${short}"
     echo "Copying ${role} to roles/${short}."
-    for object in LICENSE README.md defaults files handlers meta requirements.yml tasks templates vars ; do
+    for object in LICENSE README.md defaults files handlers library meta requirements.yml tasks templates vars ; do
+      # f5ansible vendors F5 modules its tasks never call; keep them out of the collection.
+      if [ "${object}" = library ] && [ "${short}" = f5ansible ] ; then
+        continue
+      fi
       if [ -d "${role}/${object}" ] ; then
         cp -Rip "${role}/${object}" "roles/${short}/${object}"
       elif [ -f "${role}/${object}" ] ; then

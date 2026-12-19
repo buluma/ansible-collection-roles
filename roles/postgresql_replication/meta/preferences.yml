@@ -8,8 +8,7 @@ platforms:
   - name: Debian
     versions:
       # 11 (bullseye) dropped (EOL). enix.postgresql pinned to a fork
-      # (buluma/ansible-postgresql@v2.1.2-signed-by) that replaces the
-      # removed apt-key module with a signed-by keyring, so 12/13 work.
+      # (see requirements.yml) uses deb822 with a scoped signing key.
       # ansible-generator's Debian mapping keys these by codename, not
       # release number.
       - "bookworm"

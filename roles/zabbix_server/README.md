@@ -66,23 +66,12 @@ The machine needs to be prepared. In CI this is done using [`molecule/default/pr
     - role: buluma.zabbix_repository
     - role: buluma.core_dependencies
     - role: buluma.mysql
-
-  tasks:
-    - name: Create zabbix database
-      ansible.mysql.mysql_db:
-        login_user: root
-        login_password: "{{ mysql_root_password }}"
-        name: zabbix
-        state: present
-
-    - name: Create zabbix database user
-      ansible.mysql.mysql_user:
-        login_user: root
-        login_password: "{{ mysql_root_password }}"
-        name: zabbix
-        password: zabbix
-        priv: "zabbix.*:ALL"
-        state: present
+      mysql_databases:
+        - name: zabbix
+      mysql_users:
+        - name: zabbix
+          password: zabbix
+          priv: "zabbix.*:ALL"
 ```
 
 Also see a [full explanation and example](https://buluma.github.io/how-to-use-these-roles.html) on how to use these roles.
@@ -100,6 +89,8 @@ zabbix_server_database_user: zabbix
 ```
 
 ## [Requirements](#requirements)
+
+Install the roles and collections in `requirements.yml`. Database operations use the read-only engine probe in `buluma.mysql` to select the matching collection.
 
 - pip packages listed in [requirements.txt](https://github.com/buluma/ansible-role-zabbix_server/blob/master/requirements.txt).
 

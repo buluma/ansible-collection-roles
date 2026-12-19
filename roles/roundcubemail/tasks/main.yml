@@ -15,8 +15,22 @@
   ansible.builtin.package:
     name: "{{ roundcubemail_packages }}"
     state: present
+  register: _roundcubemail_package_install
   notify:
     - Import mysql table layout
+
+- name: Detect the database engine for the Roundcube schema import
+  ansible.builtin.include_role:
+    name: buluma.roles.mysql
+    tasks_from: detect_engine
+  vars:
+    mysql_probe_connection:
+      login_host: "{{ roundcubemail_database_host }}"
+      login_user: "{{ roundcubemail_database_user }}"
+      login_password: "{{ roundcubemail_database_password }}"
+  when:
+    - _roundcubemail_package_install is changed
+    - not ansible_check_mode
 
 - name: Create roundcubemail_conf_dir
   ansible.builtin.file:

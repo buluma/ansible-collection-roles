@@ -35,6 +35,10 @@ This example is taken from [`molecule/default/converge.yml`](https://github.com/
     - role: buluma.bootstrap
     - role: buluma.maven
     - role: buluma.openjdk
+      vars:
+        # Maven is already installed by buluma.maven; avoid installing the
+        # duplicate package from the test image's incompatible EL9 RPM repo.
+        openjdk_install_maven: false
 ```
 
 The machine needs to be prepared. In CI this is done using [`molecule/default/prepare.yml`](https://github.com/buluma/ansible-role-openjdk/blob/master/molecule/default/prepare.yml):
@@ -124,8 +128,8 @@ This role has been tested on these [container images](https://hub.docker.com/u/b
 
 |container|tags|
 |---------|----|
-|[EL](https://hub.docker.com/r/buluma/docker-molecule-images)|10, 9|
-|[Debian](https://hub.docker.com/r/buluma/docker-molecule-images)|all|
+|[EL](https://hub.docker.com/r/buluma/docker-molecule-images)|10, 9, 8|
+|[Debian](https://hub.docker.com/r/buluma/docker-molecule-images)|13, 12|
 |[Fedora](https://hub.docker.com/r/buluma/docker-molecule-images)|44, 43|
 |[Ubuntu](https://hub.docker.com/r/buluma/docker-molecule-images)|all|
 

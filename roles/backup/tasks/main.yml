@@ -20,6 +20,12 @@
   connection: local
   become: false
 
+- name: Detect the database engine for SQL backups
+  ansible.builtin.include_role:
+    name: buluma.roles.mysql
+    tasks_from: detect_engine
+  when: backup_objects | default([]) | selectattr('type', 'equalto', 'mysql') | list | length > 0
+
 - name: Loop over objects in backup_objects
   ansible.builtin.include_tasks:
     file: object.yml

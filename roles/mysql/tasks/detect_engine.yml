@@ -1,0 +1,10 @@
+---
+- name: detect_engine | Probe the configured database connection
+  mysql_server_engine:
+    login_host: "{{ mysql_probe_connection.login_host | default(omit) }}"
+    login_port: "{{ mysql_probe_connection.login_port | default(omit) }}"
+    login_unix_socket: "{{ mysql_probe_connection.login_unix_socket | default(omit) }}"
+    login_user: "{{ mysql_probe_connection.login_user | default(omit) }}"
+    login_password: "{{ mysql_probe_connection.login_password | default(omit) }}"
+    config_file: "{{ mysql_probe_connection.config_file | default(omit) }}"
+  register: mysql_engine_probe

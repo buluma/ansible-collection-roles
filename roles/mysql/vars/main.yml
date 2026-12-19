@@ -8,6 +8,14 @@ _mysql_name:
   Amazon-2018: mysql
 mysql_name: "{{ _mysql_name[ansible_facts['os_family'] ~ '-' ~ ansible_facts['distribution_major_version']] | default(_mysql_name['default'] ) }}"
 
+_mysql_server_version_output: "{{ _mysql_server_version.stdout | default('') }}"
+_mysql_is_mariadb: "{{ _mysql_server_version_output is search('mariadb', ignorecase=true) }}"
+
+# MySQL disables mysql_native_password by default starting in 8.4.
+_mysql_use_sha2_auth: >-
+  {{ not _mysql_is_mariadb
+  and (_mysql_server_version_output | regex_findall(' Ver ([0-9]+[.][0-9]+[.][0-9]+)') | first | default('0')) is version('8.4', '>=') }}
+
 _mysql_packages:
   default:
     - "{{ mysql_name }}-server"
@@ -15,14 +23,14 @@ _mysql_packages:
     - python2-mysql
   Alpine:
     - "{{ mysql_name }}"
-    - py-mysqldb
+    - py3-pymysql
   Amazon-2018:
     - "{{ mysql_name }}-server"
     - "{{ mysql_name }}-devel"
     - MySQL-python27
   Debian:
     - "{{ mysql_name }}-server"
-    - python3-mysqldb
+    - python3-pymysql
   Suse:
     - libmysqlclient-devel
     - "{{ mysql_name }}"

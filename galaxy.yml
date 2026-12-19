@@ -1,7 +1,7 @@
 ---
 namespace: buluma
 name: roles
-version: 5.3.1
+version: 5.4.0
 readme: README.md
 authors:
   - Michael Buluma <me@buluma.me.ke>
@@ -13,6 +13,7 @@ tags:
   - ansible
 dependencies:
   amazon.aws: ">=12.0.0"
+  ansible.mariadb: ">=6.0.0"
   ansible.mysql: ">=5.0.0"
   ansible.netcommon: ">=8.0.0"
   ansible.posix: ">=2.0.0"

@@ -1,5 +1,6 @@
 ---
 collections:
+  - name: ansible.mariadb
   - name: ansible.posix
   - name: community.crypto
   - name: ansible.mysql

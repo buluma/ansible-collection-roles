@@ -4,7 +4,7 @@ ansible-playbook --syntax-check skips files that are loaded with include_tasks
 and include_role, so a module name that does not resolve there is only found
 when a host runs it. This reads the tasks and handlers of every role, collects
 the module names (including inside block, rescue and always) and resolves each
-one against ansible-core and the installed collections.
+one against ansible-core, the installed collections and the role's own library/.
 
 Usage: check_modules.py ROLES_DIRECTORY
 """
@@ -52,7 +52,11 @@ def module_names(items):
 
 def main(roles_dir):
     used = {}
+    # A role's own library/ directory provides modules to that role only.
+    local = set()
     for role in sorted(Path(roles_dir).iterdir()):
+        for path in (role / "library").glob("*.py"):
+            local.add((role.name, path.stem))
         for directory in ("tasks", "handlers"):
             for path in sorted((role / directory).rglob("*.y*ml")):
                 for module in module_names(yaml.safe_load(path.read_text())):
@@ -60,11 +64,13 @@ def main(roles_dir):
 
     # Collections come from ANSIBLE_COLLECTIONS_PATH or the default paths.
     init_plugin_loader()
-    unresolved = {
-        module: roles
-        for module, roles in used.items()
-        if not (module_loader.find_plugin_with_context(module).resolved or action_loader.find_plugin_with_context(module).resolved)
-    }
+    unresolved = {}
+    for module, roles in used.items():
+        if module_loader.find_plugin_with_context(module).resolved or action_loader.find_plugin_with_context(module).resolved:
+            continue
+        missing = {role for role in roles if (role, module) not in local}
+        if missing:
+            unresolved[module] = missing
     print(f"{len(used)} module names used by {len(set().union(*used.values()))} roles, {len(unresolved)} do not resolve")
     for module, roles in sorted(unresolved.items()):
         print(f"::error::{module} does not resolve, used by {', '.join(sorted(roles))}")

@@ -4,5 +4,7 @@ roles:
   - name: buluma.bootstrap
 collections:
   - name: ansible.posix
-  - name: gluster.gluster
+  - name: https://github.com/buluma/gluster-ansible-collection.git
+    type: git
+    version: 79b03d59e501c73248e5598d7410e0589f49cc56 # 1.0.3-buluma.1
   - name: community.general

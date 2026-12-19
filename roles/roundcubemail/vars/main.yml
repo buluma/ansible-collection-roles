@@ -9,7 +9,7 @@ _roundcubemail_requirements:
   Alpine:
     - php7-mysqli
     - php7-mcrypt
-    - py-mysqldb
+    - py3-pymysql
   Amazon-2018:
     - MySQL-python27
   Amazon:
@@ -17,7 +17,7 @@ _roundcubemail_requirements:
   Debian:
     - php-mysql
     - dbconfig-no-thanks
-    - python3-mysqldb
+    - python3-pymysql
   Suse:
     - php7-mysql
     - python3-mysqlclient
